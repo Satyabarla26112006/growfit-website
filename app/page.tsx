@@ -256,6 +256,7 @@ export default function Home() {
             <a href="#vitamins">Vitamins</a>
             <a href="#minerals">Minerals</a>
             <a href="#india">India</a>
+            <a href="/book">The Book</a>
           </nav>
 
           <MagneticButton href="#download">Get GrowFit <span>↗</span></MagneticButton>
