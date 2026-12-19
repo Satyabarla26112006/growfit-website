@@ -8,7 +8,7 @@ declare global {
   interface Window { pdfjsLib?: any; }
 }
 
-const PDF_PATH = "/books/health-and-fitness.pdf";
+const PDF_PATH = "/books/Health%20and%20Fitness%20Book%20v6.pdf";
 
 export default function BookPage() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
