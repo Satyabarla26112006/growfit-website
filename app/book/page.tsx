@@ -27,8 +27,8 @@ export default function BookPage() {
     const pdf = pdfRef.current;
     const host = hostRef.current;
     if (!pdf || !host || number < 1 || number > pdf.numPages || renderedRef.current.has(number) || renderingRef.current.has(number)) return;
-    const target = host.querySelector<HTMLCanvasElement>(`[data-pdf-page="${number}"] canvas`);
-    if (!target) return;
+    const targets = Array.from(host.querySelectorAll<HTMLCanvasElement>(`[data-pdf-page="${number}"] canvas`));
+    if (!targets.length) return;
     renderingRef.current.add(number);
     try {
       const pdfPage = await pdf.getPage(number);
@@ -36,14 +36,16 @@ export default function BookPage() {
       const scale = Math.min(1.55, 680 / base.height);
       const viewport = pdfPage.getViewport({ scale });
       const ratio = Math.min(window.devicePixelRatio || 1, 1.7);
-      target.width = Math.round(viewport.width * ratio);
-      target.height = Math.round(viewport.height * ratio);
-      const ctx = target.getContext("2d", { alpha: false });
-      if (!ctx) return;
-      ctx.fillStyle = "#fffdf8";
-      ctx.fillRect(0, 0, target.width, target.height);
-      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+      for (const target of targets) {
+        target.width = Math.round(viewport.width * ratio);
+        target.height = Math.round(viewport.height * ratio);
+        const ctx = target.getContext("2d", { alpha: false });
+        if (!ctx) continue;
+        ctx.fillStyle = "#fffdf8";
+        ctx.fillRect(0, 0, target.width, target.height);
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        await pdfPage.render({ canvasContext: ctx, viewport }).promise;
+      }
       renderedRef.current.add(number);
     } catch (e) {
       console.error("PDF page render failed", number, e);
