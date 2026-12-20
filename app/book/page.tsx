@@ -9,7 +9,7 @@ declare global {
 }
 
 const PDF_PATH = "/books/Health%20and%20Fitness%20Book%20v6.pdf";
-const PAGE_COUNT_FALLBACK = 308;
+const PAGE_COUNT_FALLBACK = 318;
 
 export default function BookPage() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -136,6 +136,32 @@ export default function BookPage() {
       pdfRef.current = null;
     };
   }, [renderNearby]);
+
+  // Recalculate the flipbook whenever the available reader area changes.
+  // This is important on phones, orientation changes, and fullscreen transitions.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host) return;
+    let frame = 0;
+    const resize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const instance = flipRef.current;
+        if (instance && typeof instance.update === "function") instance.update();
+      });
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(host);
+    if (host.parentElement) observer.observe(host.parentElement);
+    window.addEventListener("orientationchange", resize);
+    window.addEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("orientationchange", resize);
+      window.removeEventListener("resize", resize);
+    };
+  }, [ready]);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
