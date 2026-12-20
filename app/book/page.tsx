@@ -81,13 +81,16 @@ export default function BookPage() {
 
         const { PageFlip } = await import("page-flip");
         if (cancelled || !hostRef.current) return;
+        // Use a phone-sized page as the starting geometry on narrow screens.
+        // StPageFlip then stretches it to the measured reader viewport.
+        const isPhone = window.matchMedia("(max-width: 700px)").matches;
         instance = new PageFlip(hostRef.current, {
-          width: 520,
-          height: 735,
+          width: isPhone ? 360 : 520,
+          height: isPhone ? 510 : 735,
           size: "stretch",
-          minWidth: 300,
+          minWidth: isPhone ? 260 : 300,
           maxWidth: 1100,
-          minHeight: 420,
+          minHeight: isPhone ? 360 : 420,
           maxHeight: 900,
           drawShadow: true,
           maxShadowOpacity: 0.42,
